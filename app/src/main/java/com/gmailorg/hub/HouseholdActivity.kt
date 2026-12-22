@@ -110,6 +110,7 @@ class HouseholdActivity : AppCompatActivity() {
         list.adapter = adapter
 
         findViewById<View>(R.id.voiceInputButton).setOnClickListener { startVoiceInput() }
+        findViewById<View>(R.id.shareWhatsAppButton).setOnClickListener { shareShoppingListToWhatsApp() }
 
         findViewById<View>(R.id.backButton).setOnClickListener { finish() }
         findViewById<View>(R.id.addItemButton).setOnClickListener { addCurrentInput() }
@@ -274,6 +275,30 @@ class HouseholdActivity : AppCompatActivity() {
         } else {
             Toast.makeText(this, "Geen spraakherkenning beschikbaar op dit toestel.", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun shareShoppingListToWhatsApp() {
+        val message = ShoppingListShareFormatter.format(ShoppingListStore.getAll())
+        if (message == null) {
+            Toast.makeText(this, "Geen openstaande boodschappen om te delen.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Open WhatsApp's contact picker with the text; the user chooses the recipient and sends.
+        for (whatsAppPackage in listOf("com.whatsapp", "com.whatsapp.w4b")) {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, message)
+                setPackage(whatsAppPackage)
+            }
+            try {
+                startActivity(intent)
+                return
+            } catch (_: android.content.ActivityNotFoundException) {
+                // Try WhatsApp Business if standard WhatsApp is unavailable.
+            }
+        }
+        Toast.makeText(this, "WhatsApp is niet beschikbaar op dit toestel.", Toast.LENGTH_LONG).show()
     }
 
     private fun addCurrentInput() {
